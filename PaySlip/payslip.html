@@ -209,7 +209,7 @@
             transform: scale(1.01);
             transition: var(--transition);
         }
-        td input[type=number] {
+        td input[type=number], td input[type=text] {
             padding: 0.75rem;
             text-align: right;
             width: 160px;
@@ -300,6 +300,14 @@
         .btn-submit:hover {
             background: #2f855a;
         }
+        .add-row-btn {
+            background: var(--info);
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+        }
+        .add-row-btn:hover {
+            background: #099999;
+        }
         @media (max-width: 768px) {
             #payslip-form {
                 padding: 1.5rem;
@@ -364,6 +372,22 @@
             display: none;
             animation: slideIn 0.3s ease-out;
         }
+        .remove-row-btn {
+            background: var(--danger);
+            padding: 0.5rem;
+            margin-left: 0.5rem;
+            font-size: 0.9rem;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-row-btn:hover {
+            background: #c53030;
+        }
+        .action-cell {
+            width: 80px;
+        }
     </style>
 </head>
 <body>
@@ -371,7 +395,7 @@
         <h1>Employee Payslip</h1>
         <p>Generate and manage payslips with ease</p>
     </div>
-    <form id="payslip-form" onsubmit="validateForm(event)">
+    <form id="payslip-form">
         <section class="employee-details">
             <h2><i class="fas fa-user-tie"></i> Personal Details</h2>
             <div class="details">
@@ -494,68 +518,98 @@
             </div>
         </section>
 
-        <section class="pay-details">
-            <h2><i class="fas fa-money-bill-wave"></i> Earnings and Deductions</h2>
-            <table>
+        <section class="earnings-details">
+            <h2><i class="fas fa-money-bill-wave"></i> Earnings</h2>
+            <table id="earnings-table">
                 <thead>
                     <tr>
                         <th>Description</th>
                         <th>Amount (₹)</th>
+                        <th class="action-cell">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><i class="fas fa-rupee-sign"></i> Basic Salary</td>
+                        <td><i class="fas fa-money-bill-wave"></i> Basic Salary</td>
                         <td>
-                            <input min="0" name="basic-salary" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="basic-salary" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="basic-salary-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <td><i class="fas fa-home"></i> HRA (House Rent Allowance)</td>
+                        <td><i class="fas fa-home"></i> House Rent Allowance (HRA)</td>
                         <td>
-                            <input min="0" name="hra" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="hra" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="hra-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <td><i class="fas fa-star"></i> Special Allowance</td>
+                        <td><i class="fas fa-gift"></i> Special Allowance</td>
                         <td>
-                            <input min="0" name="special-allowance" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="special-allowance" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="special-allowance-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <td><i class="fas fa-gift"></i> Bonus</td>
+                        <td><i class="fas fa-money-check-alt"></i> Bonus</td>
                         <td>
-                            <input min="0" name="bonus" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="bonus" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="bonus-error"></span>
                         </td>
+                        <td></td>
                     </tr>
+                </tbody>
+            </table>
+            <button type="button" class="add-row-btn" onclick="addEarningsRow()">
+                <i class="fas fa-plus"></i> Add Earnings
+            </button>
+        </section>
+
+        <section class="deduction-details">
+            <h2><i class="fas fa-minus-circle"></i> Deductions</h2>
+            <table id="deductions-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Amount (₹)</th>
+                        <th class="action-cell">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
                     <tr>
                         <td><i class="fas fa-file-invoice-dollar"></i> Income Tax Deduction</td>
                         <td>
-                            <input min="0" name="income-tax-deduction" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
-                            <span class="error-message" id="income-tax-error"></span>
+                            <input min="0" name="income-tax-deduction" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
+                            <span class="error-message" id="income-tax-deduction-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td><i class="fas fa-piggy-bank"></i> Provident Fund (PF)</td>
                         <td>
-                            <input min="0" name="pf" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="pf" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="pf-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td><i class="fas fa-heartbeat"></i> Health Insurance</td>
                         <td>
-                            <input min="0" name="health-insurance" oninput="validateNumberInput(this)" placeholder="0.00" required step="100" type="number"/>
+                            <input min="0" name="health-insurance" oninput="validateNumberInput(this)" placeholder="0.00" required step="0.01" type="number"/>
                             <span class="error-message" id="health-insurance-error"></span>
                         </td>
+                        <td></td>
                     </tr>
                 </tbody>
             </table>
+            <button type="button" class="add-row-btn" onclick="addDeductionsRow()">
+                <i class="fas fa-plus"></i> Add Deduction
+            </button>
         </section>
+
         <section class="net-pay">
             <h2><i class="fas fa-calculator"></i> Net Pay</h2>
             <div class="net-pay-container">
@@ -582,516 +636,670 @@
             </button>
         </div>
     </form>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        function numberToWords(num) {
-            if (num === 0) return 'Zero Only';
-            if (num > 9999999) return 'Amount too large';
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            function numberToWords(num) {
+                if (num === 0) return 'Zero Only';
+                if (num > 9999999) return 'Amount too large';
 
-            const ones = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-            const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+                const ones = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+                const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+                const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
-            function convertHundreds(n) {
+                function convertHundreds(n) {
+                    let str = '';
+                    if (n > 99) {
+                        str += ones[Math.floor(n / 100)] + ' Hundred';
+                        n %= 100;
+                        if (n > 0) str += ' and ';
+                    }
+                    if (n > 19) {
+                        str += tens[Math.floor(n / 10)];
+                        n %= 10;
+                        if (n > 0) str += ' ' + ones[n];
+                    } else if (n > 9) {
+                        str += teens[n - 10];
+                    } else if (n > 0) {
+                        str += ones[n];
+                    }
+                    return str;
+                }
+
                 let str = '';
-                if (n > 99) {
-                    str += ones[Math.floor(n / 100)] + ' Hundred';
-                    n %= 100;
-                    if (n > 0) str += ' and ';
+                let lakh = Math.floor(num / 100000);
+                num %= 100000;
+                let thousand = Math.floor(num / 1000);
+                num %= 1000;
+
+                if (lakh > 0) {
+                    str += convertHundreds(lakh) + ' Lakh';
+                    if (thousand > 0 || num > 0) str += ' ';
                 }
-                if (n > 19) {
-                    str += tens[Math.floor(n / 10)];
-                    n %= 10;
-                    if (n > 0) str += ' ' + ones[n];
-                } else if (n > 9) {
-                    str += teens[n - 10];
-                } else if (n > 0) {
-                    str += ones[n];
+                if (thousand > 0) {
+                    str += convertHundreds(thousand) + ' Thousand';
+                    if (num > 0) str += ' ';
                 }
-                return str;
+                if (num > 0) {
+                    str += convertHundreds(num);
+                }
+
+                return str.trim() + ' Only';
             }
 
-            let str = '';
-            let lakh = Math.floor(num / 100000);
-            num %= 100000;
-            let thousand = Math.floor(num / 1000);
-            num %= 1000;
-
-            if (lakh > 0) {
-                str += convertHundreds(lakh) + ' Lakh';
-                if (thousand > 0 || num > 0) str += ' ';
-            }
-            if (thousand > 0) {
-                str += convertHundreds(thousand) + ' Thousand';
-                if (num > 0) str += ' ';
-            }
-            if (num > 0) {
-                str += convertHundreds(num);
+            function showToast(message, type) {
+                const toast = document.createElement("div");
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <i class="fas ${type === "success" ? "fa-check-circle" : type === "error" ? "fa-times-circle" : "fa-exclamation-triangle"}"></i>
+                    ${message}
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = "0";
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
             }
 
-            return str.trim() + ' Only';
-        }
+            function calculateTotals() {
+                let totalEarnings = 0;
+                let totalDeductions = 0;
 
-        function showToast(message, type) {
-            const toast = document.createElement("div");
-            toast.className = `toast toast-${type}`;
-            toast.innerHTML = `
-                <i class="fas ${type === "success" ? "fa-check-circle" : type === "error" ? "fa-times-circle" : "fa-exclamation-triangle"}"></i>
-                ${message}
-            `;
-            document.body.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = "0";
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
+                // Calculate Earnings - only process inputs with values
+                document.querySelectorAll('#earnings-table input[type="number"]').forEach(input => {
+                    if (input.value && !isNaN(parseFloat(input.value))) {
+                        const value = parseFloat(input.value);
+                        totalEarnings += value;
+                    }
+                });
 
-        function calculateTotals() {
-            const basicSalary = parseFloat(document.querySelector('[name="basic-salary"]').value) || 0;
-            const hra = parseFloat(document.querySelector('[name="hra"]').value) || 0;
-            const specialAllowance = parseFloat(document.querySelector('[name="special-allowance"]').value) || 0;
-            const bonus = parseFloat(document.querySelector('[name="bonus"]').value) || 0;
-            const incomeTaxDeduction = parseFloat(document.querySelector('[name="income-tax-deduction"]').value) || 0;
-            const pf = parseFloat(document.querySelector('[name="pf"]').value) || 0;
-            const healthInsurance = parseFloat(document.querySelector('[name="health-insurance"]').value) || 0;
-            const totalEarnings = basicSalary + hra + specialAllowance + bonus;
-            const totalDeductions = incomeTaxDeduction + pf + healthInsurance;
-            const netPay = totalEarnings - totalDeductions;
-            document.getElementById("total-earnings").textContent = `₹${totalEarnings.toFixed(2)}`;
-            document.getElementById("total-deductions").textContent = `₹${totalDeductions.toFixed(2)}`;
-            document.getElementById("net-pay").textContent = `₹${netPay.toFixed(2)}`;
-        }
+                // Calculate Deductions - only process inputs with values
+                document.querySelectorAll('#deductions-table input[type="number"]').forEach(input => {
+                    if (input.value && !isNaN(parseFloat(input.value))) {
+                        const value = parseFloat(input.value);
+                        totalDeductions += value;
+                    }
+                });
 
-        function formatNameInput(input) {
-            let value = input.value;
-            let caretPos = input.selectionStart;
-            value = value.replace(/[^a-zA-Z ]/g, "").toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
-            if (value !== input.value) {
-                input.value = value;
-                input.setSelectionRange(caretPos, caretPos);
+                const netPay = totalEarnings - totalDeductions;
+                document.getElementById("total-earnings").textContent = `₹${totalEarnings.toFixed(2)}`;
+                document.getElementById("total-deductions").textContent = `₹${totalDeductions.toFixed(2)}`;
+                document.getElementById("net-pay").textContent = `₹${netPay.toFixed(2)}`;
             }
-            return value;
-        }
 
-        function validateEmployeeId(id) {
-            return /^[A-Z0-9]{1,7}$/.test(id);
-        }
-
-        function validateMonth(month) {
-            if (!month) return false;
-            const date = new Date(month + '-01');
-            const minDate = new Date('2005-01-01');
-            const maxDate = new Date('2025-09-01');
-            return date >= minDate && date <= maxDate;
-        }
-
-        function validatePAN(pan) {
-            return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
-        }
-
-        function validateUAN(uan) {
-            return /^\d{12}$/.test(uan);
-        }
-
-        function validateDate(dateString) {
-            if (!dateString) return false;
-            const date = new Date(dateString);
-            const today = new Date();
-            const minDate = new Date('2021-01-01');
-            return !isNaN(date.getTime()) && date >= minDate && date <= today;
-        }
-
-        function validateBankName(bankName) {
-            return /^[a-zA-Z\s]+$/.test(bankName) && bankName.trim().length >= 2;
-        }
-
-        function validateAccountNumber(accountNo) {
-            return /^\d{10,18}$/.test(accountNo);
-        }
-
-        function validateIFSCCode(ifscCode) {
-            return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode);
-        }
-
-        function validatePFNumber(pfNo) {
-            return /^[A-Z0-9]{12,22}$/.test(pfNo);
-        }
-
-        function validateESICNumber(esicNo) {
-            return /^[A-Z0-9]{10,17}$/.test(esicNo);
-        }
-
-        function validateEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        }
-
-        const employeeName = document.getElementById('employee-name');
-        employeeName.addEventListener('input', () => {
-            const value = formatNameInput(employeeName);
-            const isValid = /^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(value) && value.length >= 2;
-            employeeName.classList.toggle('valid', isValid);
-            employeeName.classList.toggle('invalid', !isValid);
-            document.getElementById('name-error').textContent = isValid ? '' : 'Name must contain only letters and single spaces (min 2 chars)';
-        });
-
-        const employeeId = document.getElementById('employee-id');
-        employeeId.addEventListener('input', () => {
-            employeeId.value = employeeId.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (employeeId.value.length > 7) {
-                employeeId.value = employeeId.value.substring(0, 7);
+            function formatNameInput(input) {
+                let value = input.value;
+                let caretPos = input.selectionStart;
+                value = value.replace(/[^a-zA-Z ]/g, "").toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
+                if (value !== input.value) {
+                    input.value = value;
+                    input.setSelectionRange(caretPos, caretPos);
+                }
+                return value;
             }
-            const isValid = validateEmployeeId(employeeId.value);
-            employeeId.classList.toggle('valid', isValid);
-            employeeId.classList.toggle('invalid', !isValid);
-            document.getElementById('id-error').textContent = isValid ? '' : 'ID must be up to 7 alphanumeric characters';
-        });
 
-        const emailId = document.getElementById('email-id');
-        emailId.addEventListener('input', () => {
-            const isValid = validateEmail(emailId.value);
-            emailId.classList.toggle('valid', isValid);
-            emailId.classList.toggle('invalid', !isValid);
-            document.getElementById('email-id-error').textContent = isValid ? '' : 'Enter a valid email address';
-        });
+            function validateEmployeeId(id) {
+                return /^[A-Z0-9]{1,7}$/.test(id);
+            }
 
-        const workingDays = document.getElementById('working-days');
-        workingDays.addEventListener('input', () => {
-            const value = parseInt(workingDays.value);
-            const isValid = !isNaN(value) && value >= 1 && value <= 31;
-            workingDays.classList.toggle('valid', isValid);
-            workingDays.classList.toggle('invalid', !isValid);
-            document.getElementById('working-days-error').textContent = isValid ? '' : 'Working days must be between 1 and 31';
-        });
+            function validateMonth(month) {
+                if (!month) return false;
+                const date = new Date(month + '-01');
+                const minDate = new Date('2005-01-01');
+                const maxDate = new Date('2025-09-01');
+                return date >= minDate && date <= maxDate;
+            }
 
-        const dateOfJoining = document.getElementById('date-of-joining');
-        dateOfJoining.addEventListener('input', () => {
-            const isValid = validateDate(dateOfJoining.value);
-            dateOfJoining.classList.toggle('valid', isValid);
-            dateOfJoining.classList.toggle('invalid', !isValid);
-            document.getElementById('date-of-joining-error').textContent = isValid ? '' : 'Date of joining must be between Jan 2021 and today';
-        });
+            function validatePAN(pan) {
+                return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
+            }
 
-        const payrollMonth = document.getElementById('payroll-month');
-        payrollMonth.addEventListener('input', () => {
-            const isValid = validateMonth(payrollMonth.value);
-            payrollMonth.classList.toggle('valid', isValid);
-            payrollMonth.classList.toggle('invalid', !isValid);
-            document.getElementById('payroll-month-error').textContent = isValid ? '' : 'Please select a valid month (Jan 2005 - Sep 2025)';
-        });
+            function validateUAN(uan) {
+                return /^\d{12}$/.test(uan);
+            }
 
-        const bankName = document.getElementById('bank-name');
-        bankName.addEventListener('input', () => {
-            const isValid = validateBankName(bankName.value);
-            bankName.classList.toggle('valid', isValid);
-            bankName.classList.toggle('invalid', !isValid);
-            document.getElementById('bank-name-error').textContent = isValid ? '' : 'Bank name must contain only letters and spaces (min 2 chars)';
-        });
+            function validateDate(dateString) {
+                if (!dateString) return false;
+                const date = new Date(dateString);
+                const today = new Date();
+                const minDate = new Date('1980-01-01');
+                return !isNaN(date.getTime()) && date >= minDate && date <= today;
+            }
 
-        const accountNumber = document.getElementById('account-number');
-        accountNumber.addEventListener('input', () => {
-            const isValid = validateAccountNumber(accountNumber.value);
-            accountNumber.classList.toggle('valid', isValid);
-            accountNumber.classList.toggle('invalid', !isValid);
-            document.getElementById('account-number-error').textContent = isValid ? '' : 'Account number must be 10-18 digits';
-        });
+            function validateBankName(bankName) {
+                return /^[a-zA-Z\s]+$/.test(bankName) && bankName.trim().length >= 2;
+            }
 
-        const ifscCode = document.getElementById('ifsc-code');
-        ifscCode.addEventListener('input', () => {
-            ifscCode.value = ifscCode.value.toUpperCase();
-            const isValid = validateIFSCCode(ifscCode.value);
-            ifscCode.classList.toggle('valid', isValid);
-            ifscCode.classList.toggle('invalid', !isValid);
-            document.getElementById('ifsc-code-error').textContent = isValid ? '' : 'IFSC code must be 11 characters (e.g., SBIN0001234)';
-        });
+            function validateAccountNumber(accountNo) {
+                return /^\d{10,18}$/.test(accountNo);
+            }
 
-        const uanNumber = document.getElementById('uan-number');
-        uanNumber.addEventListener('input', () => {
-            const isValid = validateUAN(uanNumber.value);
-            uanNumber.classList.toggle('valid', isValid);
-            uanNumber.classList.toggle('invalid', !isValid);
-            document.getElementById('uan-number-error').textContent = isValid ? '' : 'UAN must be a 12-digit number';
-        });
+            function validateIFSCCode(ifscCode) {
+                return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode);
+            }
 
-        const panNumber = document.getElementById('pan-number');
-        panNumber.addEventListener('input', () => {
-            panNumber.value = panNumber.value.toUpperCase();
-            const isValid = validatePAN(panNumber.value);
-            panNumber.classList.toggle('valid', isValid);
-            panNumber.classList.toggle('invalid', !isValid);
-            document.getElementById('pan-number-error').textContent = isValid ? '' : 'PAN must be 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F)';
-        });
+            function validatePFNumber(pfNo) {
+                return /^[A-Z0-9]{12,22}$/.test(pfNo);
+            }
 
-        const pfNumber = document.getElementById('pf-number');
-        pfNumber.addEventListener('input', () => {
-            const isValid = validatePFNumber(pfNumber.value);
-            pfNumber.classList.toggle('valid', isValid);
-            pfNumber.classList.toggle('invalid', !isValid);
-            document.getElementById('pf-number-error').textContent = isValid ? '' : 'PF number must be 12-22 alphanumeric characters';
-        });
+            function validateESICNumber(esicNo) {
+                return /^[A-Z0-9]{10,17}$/.test(esicNo);
+            }
 
-        const esicNumber = document.getElementById('esic-number');
-        esicNumber.addEventListener('input', () => {
-            const isValid = validateESICNumber(esicNumber.value);
-            esicNumber.classList.toggle('valid', isValid);
-            esicNumber.classList.toggle('invalid', !isValid);
-            document.getElementById('esic-number-error').textContent = isValid ? '' : 'ESIC number must be 10-17 alphanumeric characters';
-        });
+            function validateEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            }
 
-        const numberInputs = document.querySelectorAll('input[type="number"]');
-        numberInputs.forEach(input => {
-            input.addEventListener('input', () => {
+            function validateNumberInput(input) {
                 input.value = input.value.replace(/[^0-9.]/g, '');
                 const value = parseFloat(input.value) || 0;
                 const isValid = input.name === 'basic-salary' ? value > 0 : value >= 0;
                 input.classList.toggle('valid', isValid);
                 input.classList.toggle('invalid', !isValid);
-                document.getElementById(`${input.name}-error`).textContent = isValid ? '' : input.name === 'basic-salary' ? 'Basic salary must be positive' : `${input.name.replace(/-/g, ' ')} must be non-negative`;
+                const errorElement = document.getElementById(`${input.name}-error`);
+                if (errorElement) {
+                    errorElement.textContent = isValid ? '' : input.name === 'basic-salary' ? 'Basic salary must be positive' : `${input.name.replace(/-/g, ' ')} must be non-negative`;
+                }
                 if (input.value && input.value.includes('.') && (input.value.split('.')[1] || '').length > 2) {
                     input.value = parseFloat(input.value).toFixed(2);
                 }
                 calculateTotals();
+            }
+
+            function addEarningsRow() {
+                const tbody = document.querySelector('#earnings-table tbody');
+                const rowCount = tbody.children.length;
+                const newRow = document.createElement('tr');
+                const uniqueId = `custom-earnings-${rowCount}-${Date.now()}`;
+                newRow.innerHTML = `
+                    <td>
+                        <input type="text" name="custom-earnings-desc-${rowCount}" placeholder="Enter description" required style="width: 200px; text-align: left;" />
+                        <span class="error-message" id="custom-earnings-desc-${rowCount}-error"></span>
+                    </td>
+                    <td>
+                        <input min="0" name="custom-earnings-amount-${rowCount}" placeholder="0.00" required step="0.01" type="number"/>
+                        <span class="error-message" id="custom-earnings-amount-${rowCount}-error"></span>
+                    </td>
+                    <td>
+                        <button type="button" class="remove-row-btn" onclick="removeRow(this, 'earnings')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(newRow);
+                const descInput = newRow.querySelector(`[name="custom-earnings-desc-${rowCount}"]`);
+                const amountInput = newRow.querySelector(`[name="custom-earnings-amount-${rowCount}"]`);
+                descInput.addEventListener('input', () => {
+                    const isValid = descInput.value.trim().length > 0;
+                    descInput.classList.toggle('valid', isValid);
+                    descInput.classList.toggle('invalid', !isValid);
+                    document.getElementById(`custom-earnings-desc-${rowCount}-error`).textContent = isValid ? '' : 'Description is required';
+                });
+                amountInput.addEventListener('input', () => validateNumberInput(amountInput));
+            }
+
+            function addDeductionsRow() {
+                const tbody = document.querySelector('#deductions-table tbody');
+                const rowCount = tbody.children.length;
+                const newRow = document.createElement('tr');
+                const uniqueId = `custom-deduction-${rowCount}-${Date.now()}`;
+                newRow.innerHTML = `
+                    <td>
+                        <input type="text" name="custom-deduction-desc-${rowCount}" placeholder="Enter description" required style="width: 200px; text-align: left;" />
+                        <span class="error-message" id="custom-deduction-desc-${rowCount}-error"></span>
+                    </td>
+                    <td>
+                        <input min="0" name="custom-deduction-amount-${rowCount}" placeholder="0.00" required step="0.01" type="number"/>
+                        <span class="error-message" id="custom-deduction-amount-${rowCount}-error"></span>
+                    </td>
+                    <td>
+                        <button type="button" class="remove-row-btn" onclick="removeRow(this, 'deductions')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(newRow);
+                const descInput = newRow.querySelector(`[name="custom-deduction-desc-${rowCount}"]`);
+                const amountInput = newRow.querySelector(`[name="custom-deduction-amount-${rowCount}"]`);
+                descInput.addEventListener('input', () => {
+                    const isValid = descInput.value.trim().length > 0;
+                    descInput.classList.toggle('valid', isValid);
+                    descInput.classList.toggle('invalid', !isValid);
+                    document.getElementById(`custom-deduction-desc-${rowCount}-error`).textContent = isValid ? '' : 'Description is required';
+                });
+                amountInput.addEventListener('input', () => validateNumberInput(amountInput));
+            }
+
+            function removeRow(button, tableType) {
+                const row = button.closest('tr');
+                row.remove();
+                calculateTotals();
+            }
+
+            // Event delegation for number inputs
+            document.getElementById('payslip-form').addEventListener('input', (e) => {
+                if (e.target.type === 'number') {
+                    validateNumberInput(e.target);
+                }
             });
-        });
 
-        async function validateForm(event) {
-            event.preventDefault();
-            let isValid = true;
-            const errors = [];
+            const employeeName = document.getElementById('employee-name');
+            employeeName.addEventListener('input', () => {
+                const value = formatNameInput(employeeName);
+                const isValid = /^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(value) && value.length >= 2;
+                employeeName.classList.toggle('valid', isValid);
+                employeeName.classList.toggle('invalid', !isValid);
+                document.getElementById('name-error').textContent = isValid ? '' : 'Name must contain only letters and single spaces (min 2 chars)';
+            });
 
-            const employeeNameValue = formatNameInput(employeeName);
-            if (!/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(employeeNameValue) || employeeNameValue.length < 2) {
-                employeeName.classList.add('invalid');
-                employeeName.classList.remove('valid');
-                document.getElementById('name-error').textContent = 'Name must contain only letters and single spaces (min 2 chars)';
-                errors.push('Invalid name');
-                isValid = false;
-            }
+            const employeeId = document.getElementById('employee-id');
+            employeeId.addEventListener('input', () => {
+                employeeId.value = employeeId.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (employeeId.value.length > 7) {
+                    employeeId.value = employeeId.value.substring(0, 7);
+                }
+                const isValid = validateEmployeeId(employeeId.value);
+                employeeId.classList.toggle('valid', isValid);
+                employeeId.classList.toggle('invalid', !isValid);
+                document.getElementById('id-error').textContent = isValid ? '' : 'ID must be up to 7 alphanumeric characters';
+            });
 
-            const employeeIdValue = employeeId.value.trim().toUpperCase();
-            if (!validateEmployeeId(employeeIdValue)) {
-                employeeId.classList.add('invalid');
-                employeeId.classList.remove('valid');
-                document.getElementById('id-error').textContent = 'ID must be up to 7 alphanumeric characters';
-                errors.push('Invalid Employee ID');
-                isValid = false;
-            }
+            const emailId = document.getElementById('email-id');
+            emailId.addEventListener('input', () => {
+                const isValid = validateEmail(emailId.value);
+                emailId.classList.toggle('valid', isValid);
+                emailId.classList.toggle('invalid', !isValid);
+                document.getElementById('email-id-error').textContent = isValid ? '' : 'Enter a valid email address';
+            });
 
-            const emailIdValue = emailId.value.trim();
-            if (!validateEmail(emailIdValue)) {
-                emailId.classList.add('invalid');
-                emailId.classList.remove('valid');
-                document.getElementById('email-id-error').textContent = 'Enter a valid email address';
-                errors.push('Invalid email address');
-                isValid = false;
-            }
+            const workingDays = document.getElementById('working-days');
+            workingDays.addEventListener('input', () => {
+                const value = parseInt(workingDays.value);
+                const isValid = !isNaN(value) && value >= 1 && value <= 31;
+                workingDays.classList.toggle('valid', isValid);
+                workingDays.classList.toggle('invalid', !isValid);
+                document.getElementById('working-days-error').textContent = isValid ? '' : 'Working days must be between 1 and 31';
+            });
 
-            const workingDaysValue = parseInt(workingDays.value);
-            if (isNaN(workingDaysValue) || workingDaysValue < 1 || workingDaysValue > 31) {
-                workingDays.classList.add('invalid');
-                workingDays.classList.remove('valid');
-                document.getElementById('working-days-error').textContent = 'Working days must be between 1 and 31';
-                errors.push('Invalid working days');
-                isValid = false;
-            }
+            const dateOfJoining = document.getElementById('date-of-joining');
+            dateOfJoining.addEventListener('input', () => {
+                const isValid = validateDate(dateOfJoining.value);
+                dateOfJoining.classList.toggle('valid', isValid);
+                dateOfJoining.classList.toggle('invalid', !isValid);
+                document.getElementById('date-of-joining-error').textContent = isValid ? '' : 'Date of joining must be between Jan 1980 and today';
+            });
 
-            const dateOfJoiningValue = dateOfJoining.value;
-            if (!validateDate(dateOfJoiningValue)) {
-                dateOfJoining.classList.add('invalid');
-                dateOfJoining.classList.remove('valid');
-                document.getElementById('date-of-joining-error').textContent = 'Date of joining must be between Jan 2021 and today';
-                errors.push('Invalid date of joining');
-                isValid = false;
-            }
+            const payrollMonth = document.getElementById('payroll-month');
+            payrollMonth.addEventListener('input', () => {
+                const isValid = validateMonth(payrollMonth.value);
+                payrollMonth.classList.toggle('valid', isValid);
+                payrollMonth.classList.toggle('invalid', !isValid);
+                document.getElementById('payroll-month-error').textContent = isValid ? '' : 'Please select a valid month (Jan 2005 - Sep 2025)';
+            });
 
-            const payrollMonthValue = payrollMonth.value;
-            if (!validateMonth(payrollMonthValue)) {
-                payrollMonth.classList.add('invalid');
-                payrollMonth.classList.remove('valid');
-                document.getElementById('payroll-month-error').textContent = 'Please select a valid month (Jan 2005 - Sep 2025)';
-                errors.push('Invalid payroll month');
-                isValid = false;
-            }
+            const bankName = document.getElementById('bank-name');
+            bankName.addEventListener('input', () => {
+                const isValid = validateBankName(bankName.value);
+                bankName.classList.toggle('valid', isValid);
+                bankName.classList.toggle('invalid', !isValid);
+                document.getElementById('bank-name-error').textContent = isValid ? '' : 'Bank name must contain only letters and spaces (min 2 chars)';
+            });
 
-            const bankNameValue = bankName.value.trim();
-            if (!validateBankName(bankNameValue)) {
-                bankName.classList.add('invalid');
-                bankName.classList.remove('valid');
-                document.getElementById('bank-name-error').textContent = 'Bank name must contain only letters and spaces (min 2 chars)';
-                errors.push('Invalid bank name');
-                isValid = false;
-            }
+            const accountNumber = document.getElementById('account-number');
+            accountNumber.addEventListener('input', () => {
+                const isValid = validateAccountNumber(accountNumber.value);
+                accountNumber.classList.toggle('valid', isValid);
+                accountNumber.classList.toggle('invalid', !isValid);
+                document.getElementById('account-number-error').textContent = isValid ? '' : 'Account number must be 10-18 digits';
+            });
 
-            const accountNumberValue = accountNumber.value.trim();
-            if (!validateAccountNumber(accountNumberValue)) {
-                accountNumber.classList.add('invalid');
-                accountNumber.classList.remove('valid');
-                document.getElementById('account-number-error').textContent = 'Account number must be 10-18 digits';
-                errors.push('Invalid bank account number');
-                isValid = false;
-            }
+            const ifscCode = document.getElementById('ifsc-code');
+            ifscCode.addEventListener('input', () => {
+                ifscCode.value = ifscCode.value.toUpperCase();
+                const isValid = validateIFSCCode(ifscCode.value);
+                ifscCode.classList.toggle('valid', isValid);
+                ifscCode.classList.toggle('invalid', !isValid);
+                document.getElementById('ifsc-code-error').textContent = isValid ? '' : 'IFSC code must be 11 characters (e.g., SBIN0001234)';
+            });
 
-            const ifscCodeValue = ifscCode.value.trim().toUpperCase();
-            if (!validateIFSCCode(ifscCodeValue)) {
-                ifscCode.classList.add('invalid');
-                ifscCode.classList.remove('valid');
-                document.getElementById('ifsc-code-error').textContent = 'IFSC code must be 11 characters (e.g., SBIN0001234)';
-                errors.push('Invalid IFSC code');
-                isValid = false;
-            }
+            const uanNumber = document.getElementById('uan-number');
+            uanNumber.addEventListener('input', () => {
+                const isValid = validateUAN(uanNumber.value);
+                uanNumber.classList.toggle('valid', isValid);
+                uanNumber.classList.toggle('invalid', !isValid);
+                document.getElementById('uan-number-error').textContent = isValid ? '' : 'UAN must be a 12-digit number';
+            });
 
-            const uanNumberValue = uanNumber.value.trim();
-            if (!validateUAN(uanNumberValue)) {
-                uanNumber.classList.add('invalid');
-                uanNumber.classList.remove('valid');
-                document.getElementById('uan-number-error').textContent = 'UAN must be a 12-digit number';
-                errors.push('Invalid UAN number');
-                isValid = false;
-            }
+            const panNumber = document.getElementById('pan-number');
+            panNumber.addEventListener('input', () => {
+                panNumber.value = panNumber.value.toUpperCase();
+                const isValid = validatePAN(panNumber.value);
+                panNumber.classList.toggle('valid', isValid);
+                panNumber.classList.toggle('invalid', !isValid);
+                document.getElementById('pan-number-error').textContent = isValid ? '' : 'PAN must be 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F)';
+            });
 
-            const panNumberValue = panNumber.value.trim().toUpperCase();
-            if (!validatePAN(panNumberValue)) {
-                panNumber.classList.add('invalid');
-                panNumber.classList.remove('valid');
-                document.getElementById('pan-number-error').textContent = 'PAN must be 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F)';
-                errors.push('Invalid PAN number');
-                isValid = false;
-            }
+            const pfNumber = document.getElementById('pf-number');
+            pfNumber.addEventListener('input', () => {
+                const isValid = validatePFNumber(pfNumber.value);
+                pfNumber.classList.toggle('valid', isValid);
+                pfNumber.classList.toggle('invalid', !isValid);
+                document.getElementById('pf-number-error').textContent = isValid ? '' : 'PF number must be 12-22 alphanumeric characters';
+            });
 
-            const pfNumberValue = pfNumber.value.trim();
-            if (!validatePFNumber(pfNumberValue)) {
-                pfNumber.classList.add('invalid');
-                pfNumber.classList.remove('valid');
-                document.getElementById('pf-number-error').textContent = 'PF number must be 12-22 alphanumeric characters';
-                errors.push('Invalid PF number');
-                isValid = false;
-            }
+            const esicNumber = document.getElementById('esic-number');
+            esicNumber.addEventListener('input', () => {
+                const isValid = validateESICNumber(esicNumber.value);
+                esicNumber.classList.toggle('valid', isValid);
+                esicNumber.classList.toggle('invalid', !isValid);
+                document.getElementById('esic-number-error').textContent = isValid ? '' : 'ESIC number must be 10-17 alphanumeric characters';
+            });
 
-            const esicNumberValue = esicNumber.value.trim();
-            if (!validateESICNumber(esicNumberValue)) {
-                esicNumber.classList.add('invalid');
-                esicNumber.classList.remove('valid');
-                document.getElementById('esic-number-error').textContent = 'ESIC number must be 10-17 alphanumeric characters';
-                errors.push('Invalid ESIC number');
-                isValid = false;
-            }
+            async function validateForm(event) {
+                event.preventDefault();
+                let isValid = true;
+                const errors = [];
 
-            const numericFields = ['basic-salary', 'hra', 'special-allowance', 'bonus', 'income-tax-deduction', 'pf', 'health-insurance'];
-            numericFields.forEach(id => {
-                const input = document.querySelector(`[name="${id}"]`);
-                const value = parseFloat(input.value) || 0;
-                const isValidField = id === 'basic-salary' ? value > 0 : value >= 0;
-                if (!isValidField) {
-                    input.classList.add('invalid');
-                    input.classList.remove('valid');
-                    document.getElementById(`${id}-error`).textContent = id === 'basic-salary' ? 'Basic salary must be positive' : `${id.replace(/-/g, ' ')} must be non-negative`;
-                    errors.push(`Invalid ${id.replace(/-/g, ' ')}`);
+                const employeeNameValue = formatNameInput(employeeName);
+                if (!/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(employeeNameValue) || employeeNameValue.length < 2) {
+                    employeeName.classList.add('invalid');
+                    employeeName.classList.remove('valid');
+                    document.getElementById('name-error').textContent = 'Name must contain only letters and single spaces (min 2 chars)';
+                    errors.push('Invalid name');
                     isValid = false;
                 }
-            });
 
-            if (isValid) {
-                const submitBtn = document.querySelector('.btn-submit');
-                const originalHtml = submitBtn.innerHTML;
-                submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
-                submitBtn.disabled = true;
-
-                try {
-                    // Convert payrollMonthValue to YYYY-MM-DD format
-                    const formattedPayrollMonth = `${payrollMonthValue}-01`;
-
-                    const payslipData = {
-                        employeeName: employeeNameValue,
-                        employeeId: employeeIdValue,
-                        emailId: emailIdValue,
-                        workingDays: workingDaysValue,
-                        dateOfJoining: dateOfJoiningValue,
-                        payrollMonth: formattedPayrollMonth, // Use formatted date
-                        bankDetails: {
-                            bankName: bankNameValue,
-                            accountNumber: accountNumberValue,
-                            ifscCode: ifscCodeValue
-                        },
-                        governmentIds: {
-                            uanNumber: uanNumberValue,
-                            panNumber: panNumberValue,
-                            pfNumber: pfNumberValue,
-                            esicNumber: esicNumberValue
-                        },
-                        earnings: {
-                            basicSalary: parseFloat(document.querySelector('[name="basic-salary"]').value) || 0,
-                            hra: parseFloat(document.querySelector('[name="hra"]').value) || 0,
-                            specialAllowance: parseFloat(document.querySelector('[name="special-allowance"]').value) || 0,
-                            bonus: parseFloat(document.querySelector('[name="bonus"]').value) || 0
-                        },
-                        deductions: {
-                            incomeTaxDeduction: parseFloat(document.querySelector('[name="income-tax-deduction"]').value) || 0,
-                            pf: parseFloat(document.querySelector('[name="pf"]').value) || 0,
-                            healthInsurance: parseFloat(document.querySelector('[name="health-insurance"]').value) || 0
-                        },
-                        totals: {
-                            totalEarnings: parseFloat(document.getElementById('total-earnings').textContent.replace('₹', '')),
-                            totalDeductions: parseFloat(document.getElementById('total-deductions').textContent.replace('₹', '')),
-                            netPay: parseFloat(document.getElementById('net-pay').textContent.replace('₹', ''))
-                        },
-                        timestamp: formattedPayrollMonth + 'T00:00:00.000Z'
-                    };
-
-                    await savePayslip(payslipData);
-                    submitBtn.innerHTML = originalHtml;
-                    submitBtn.disabled = false;
-
-                    document.getElementById('payslip-form').reset();
-                    document.getElementById('total-earnings').textContent = '₹0.00';
-                    document.getElementById('total-deductions').textContent = '₹0.00';
-                    document.getElementById('net-pay').textContent = '₹0.00';
-                    document.querySelectorAll('input').forEach(input => {
-                        input.classList.remove('valid', 'invalid');
-                        const errorElement = document.getElementById(`${input.id}-error`);
-                        if (errorElement) errorElement.textContent = '';
-                    });
-
-                    const successMessage = document.getElementById('success-message');
-                    successMessage.style.display = 'block';
-                    setTimeout(() => {
-                        successMessage.style.display = 'none';
-                    }, 5000);
-
-                    showToast('Payslip submitted successfully!', 'success');
-                } catch (err) {
-                    submitBtn.innerHTML = originalHtml;
-                    submitBtn.disabled = false;
-                    showToast(err.message || 'Error submitting payslip', 'error');
+                const employeeIdValue = employeeId.value.trim().toUpperCase();
+                if (!validateEmployeeId(employeeIdValue)) {
+                    employeeId.classList.add('invalid');
+                    employeeId.classList.remove('valid');
+                    document.getElementById('id-error').textContent = 'ID must be up to 7 alphanumeric characters';
+                    errors.push('Invalid Employee ID');
+                    isValid = false;
                 }
-            } else {
-                showToast(`Please correct: ${errors.join(', ')}`, 'error');
-            }
-        }
 
-        async function savePayslip(payslipData) {
-            try {
-                const response = await fetch('http://localhost:3000/api/payslips', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payslipData)
+                const emailIdValue = emailId.value.trim();
+                if (!validateEmail(emailIdValue)) {
+                    emailId.classList.add('invalid');
+                    emailId.classList.remove('valid');
+                    document.getElementById('email-id-error').textContent = 'Enter a valid email address';
+                    errors.push('Invalid email address');
+                    isValid = false;
+                }
+
+                const workingDaysValue = parseInt(workingDays.value);
+                if (isNaN(workingDaysValue) || workingDaysValue < 1 || workingDaysValue > 31) {
+                    workingDays.classList.add('invalid');
+                    workingDays.classList.remove('valid');
+                    document.getElementById('working-days-error').textContent = 'Working days must be between 1 and 31';
+                    errors.push('Invalid working days');
+                    isValid = false;
+                }
+
+                const dateOfJoiningValue = dateOfJoining.value;
+                if (!validateDate(dateOfJoiningValue)) {
+                    dateOfJoining.classList.add('invalid');
+                    dateOfJoining.classList.remove('valid');
+                    document.getElementById('date-of-joining-error').textContent = 'Date of joining must be between Jan 1980 and today';
+                    errors.push('Invalid date of joining');
+                    isValid = false;
+                }
+
+                const payrollMonthValue = payrollMonth.value;
+                if (!validateMonth(payrollMonthValue)) {
+                    payrollMonth.classList.add('invalid');
+                    payrollMonth.classList.remove('valid');
+                    document.getElementById('payroll-month-error').textContent = 'Please select a valid month (Jan 2005 - Sep 2025)';
+                    errors.push('Invalid payroll month');
+                    isValid = false;
+                }
+
+                const bankNameValue = bankName.value.trim();
+                if (!validateBankName(bankNameValue)) {
+                    bankName.classList.add('invalid');
+                    bankName.classList.remove('valid');
+                    document.getElementById('bank-name-error').textContent = 'Bank name must contain only letters and spaces (min 2 chars)';
+                    errors.push('Invalid bank name');
+                    isValid = false;
+                }
+
+                const accountNumberValue = accountNumber.value.trim();
+                if (!validateAccountNumber(accountNumberValue)) {
+                    accountNumber.classList.add('invalid');
+                    accountNumber.classList.remove('valid');
+                    document.getElementById('account-number-error').textContent = 'Account number must be 10-18 digits';
+                    errors.push('Invalid bank account number');
+                    isValid = false;
+                }
+
+                const ifscCodeValue = ifscCode.value.trim().toUpperCase();
+                if (!validateIFSCCode(ifscCodeValue)) {
+                    ifscCode.classList.add('invalid');
+                    ifscCode.classList.remove('valid');
+                    document.getElementById('ifsc-code-error').textContent = 'IFSC code must be 11 characters (e.g., SBIN0001234)';
+                    errors.push('Invalid IFSC code');
+                    isValid = false;
+                }
+
+                const uanNumberValue = uanNumber.value.trim();
+                if (!validateUAN(uanNumberValue)) {
+                    uanNumber.classList.add('invalid');
+                    uanNumber.classList.remove('valid');
+                    document.getElementById('uan-number-error').textContent = 'UAN must be a 12-digit number';
+                    errors.push('Invalid UAN number');
+                    isValid = false;
+                }
+
+                const panNumberValue = panNumber.value.trim().toUpperCase();
+                if (!validatePAN(panNumberValue)) {
+                    panNumber.classList.add('invalid');
+                    panNumber.classList.remove('valid');
+                    document.getElementById('pan-number-error').textContent = 'PAN must be 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F)';
+                    errors.push('Invalid PAN number');
+                    isValid = false;
+                }
+
+                const pfNumberValue = pfNumber.value.trim();
+                if (!validatePFNumber(pfNumberValue)) {
+                    pfNumber.classList.add('invalid');
+                    pfNumber.classList.remove('valid');
+                    document.getElementById('pf-number-error').textContent = 'PF number must be 12-22 alphanumeric characters';
+                    errors.push('Invalid PF number');
+                    isValid = false;
+                }
+
+                const esicNumberValue = esicNumber.value.trim();
+                if (!validateESICNumber(esicNumberValue)) {
+                    esicNumber.classList.add('invalid');
+                    esicNumber.classList.remove('valid');
+                    document.getElementById('esic-number-error').textContent = 'ESIC number must be 10-17 alphanumeric characters';
+                    errors.push('Invalid ESIC number');
+                    isValid = false;
+                }
+
+                const earningsData = [];
+                const deductionsData = [];
+                let earningsValid = true;
+                let deductionsValid = true;
+
+                // Validate Earnings
+                document.querySelectorAll('#earnings-table tr').forEach((row, index) => {
+                    const descInput = row.querySelector('input[type="text"]');
+                    const amountInput = row.querySelector('input[type="number"]');
+                    
+                    // Skip rows that don't have input fields (header or empty rows)
+                    if (!descInput || !amountInput) return;
+                    
+                    const desc = descInput.value.trim();
+                    const amount = parseFloat(amountInput.value) || 0;
+                    const isAmountValid = amountInput.name === 'basic-salary' ? amount > 0 : amount >= 0;
+                    const isDescValid = descInput.name.startsWith('custom-earnings-desc-') ? desc.length > 0 : true;
+
+                    if (!isAmountValid) {
+                        amountInput.classList.add('invalid');
+                        amountInput.classList.remove('valid');
+                        const errorElement = document.getElementById(`${amountInput.name}-error`);
+                        if (errorElement) {
+                            errorElement.textContent = amountInput.name === 'basic-salary' ? 'Basic salary must be positive' : `${amountInput.name.replace(/-/g, ' ')} must be non-negative`;
+                        }
+                        errors.push(`Invalid ${amountInput.name.replace(/-/g, ' ')}`);
+                        earningsValid = false;
+                    }
+                    if (!isDescValid) {
+                        descInput.classList.add('invalid');
+                        descInput.classList.remove('valid');
+                        const errorElement = document.getElementById(`custom-earnings-desc-${index}-error`);
+                        if (errorElement) {
+                            errorElement.textContent = 'Description is required';
+                        }
+                        errors.push(`Invalid earnings description for row ${index + 1}`);
+                        earningsValid = false;
+                    }
+                    earningsData.push({ description: desc, amount });
                 });
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.error || 'Failed to save payslip');
+
+                // Validate Deductions
+                document.querySelectorAll('#deductions-table tr').forEach((row, index) => {
+                    const descInput = row.querySelector('input[type="text"]');
+                    const amountInput = row.querySelector('input[type="number"]');
+                    
+                    // Skip rows that don't have input fields (header or empty rows)
+                    if (!descInput || !amountInput) return;
+                    
+                    const desc = descInput.value.trim();
+                    const amount = parseFloat(amountInput.value) || 0;
+                    const isAmountValid = amount >= 0;
+                    const isDescValid = descInput.name.startsWith('custom-deduction-desc-') ? desc.length > 0 : true;
+
+                    if (!isAmountValid) {
+                        amountInput.classList.add('invalid');
+                        amountInput.classList.remove('valid');
+                        const errorElement = document.getElementById(`${amountInput.name}-error`);
+                        if (errorElement) {
+                            errorElement.textContent = `${amountInput.name.replace(/-/g, ' ')} must be non-negative`;
+                        }
+                        errors.push(`Invalid ${amountInput.name.replace(/-/g, ' ')}`);
+                        deductionsValid = false;
+                    }
+                    if (!isDescValid) {
+                        descInput.classList.add('invalid');
+                        descInput.classList.remove('valid');
+                        const errorElement = document.getElementById(`custom-deduction-desc-${index}-error`);
+                        if (errorElement) {
+                            errorElement.textContent = 'Description is required';
+                        }
+                        errors.push(`Invalid deduction description for row ${index + 1}`);
+                        deductionsValid = false;
+                    }
+                    deductionsData.push({ description: desc, amount });
+                });
+
+                isValid = isValid && earningsValid && deductionsValid;
+
+                if (isValid) {
+                    const submitBtn = document.querySelector('.btn-submit');
+                    const originalHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const formattedPayrollMonth = `${payrollMonthValue}-01`;
+
+                        const payslipData = {
+                            employeeName: employeeNameValue,
+                            employeeId: employeeIdValue,
+                            emailId: emailIdValue,
+                            workingDays: workingDaysValue,
+                            dateOfJoining: dateOfJoiningValue,
+                            payrollMonth: formattedPayrollMonth,
+                            bankDetails: {
+                                bankName: bankNameValue,
+                                accountNumber: accountNumberValue,
+                                ifscCode: ifscCodeValue
+                            },
+                            governmentIds: {
+                                uanNumber: uanNumberValue,
+                                panNumber: panNumberValue,
+                                pfNumber: pfNumberValue,
+                                esicNumber: esicNumberValue
+                            },
+                            earnings: earningsData,
+                            deductions: deductionsData,
+                            totals: {
+                                totalEarnings: parseFloat(document.getElementById('total-earnings').textContent.replace('₹', '')),
+                                totalDeductions: parseFloat(document.getElementById('total-deductions').textContent.replace('₹', '')),
+                                netPay: parseFloat(document.getElementById('net-pay').textContent.replace('₹', ''))
+                            },
+                            timestamp: formattedPayrollMonth + 'T00:00:00.000Z'
+                        };
+
+                        // For demo purposes, we'll simulate a successful API call
+                        // In production, replace this with your actual API endpoint
+                        console.log('Submitting payslip data:', payslipData);
+                        
+                        // Simulate API call with timeout
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                        
+                        // Simulate successful response
+                        const response = { ok: true };
+
+                        if (response.ok) {
+                            submitBtn.innerHTML = originalHtml;
+                            submitBtn.disabled = false;
+
+                            document.getElementById('payslip-form').reset();
+                            document.getElementById('total-earnings').textContent = '₹0.00';
+                            document.getElementById('total-deductions').textContent = '₹0.00';
+                            document.getElementById('net-pay').textContent = '₹0.00';
+                            document.querySelectorAll('input').forEach(input => {
+                                input.classList.remove('valid', 'invalid');
+                                const errorElement = document.getElementById(`${input.name}-error`);
+                                if (errorElement) errorElement.textContent = '';
+                            });
+
+                            const earningsTbody = document.querySelector('#earnings-table tbody');
+                            const deductionsTbody = document.querySelector('#deductions-table tbody');
+                            
+                            // Remove only custom rows, keep the first 4 earnings rows and first 3 deduction rows
+                            while (earningsTbody.children.length > 4) {
+                                earningsTbody.removeChild(earningsTbody.lastChild);
+                            }
+                            while (deductionsTbody.children.length > 3) {
+                                deductionsTbody.removeChild(deductionsTbody.lastChild);
+                            }
+
+                            const successMessage = document.getElementById('success-message');
+                            successMessage.style.display = 'block';
+                            setTimeout(() => {
+                                successMessage.style.display = 'none';
+                            }, 5000);
+
+                            showToast('Payslip submitted successfully!', 'success');
+                        } else {
+                            throw new Error('Failed to save payslip');
+                        }
+                    } catch (err) {
+                        submitBtn.innerHTML = originalHtml;
+                        submitBtn.disabled = false;
+                        showToast(err.message || 'Error submitting payslip', 'error');
+                    }
+                } else {
+                    showToast(`Please correct: ${errors.join(', ')}`, 'error');
                 }
-                return await response.json();
-            } catch (err) {
-                console.error('Error saving payslip:', err);
-                throw err;
             }
-        }
 
-        document.getElementById('payslip-form').addEventListener('submit', validateForm);
+            document.getElementById('payslip-form').addEventListener('submit', validateForm);
 
-        const today = new Date();
-        dateOfJoining.max = today.toISOString().split('T')[0];
-        dateOfJoining.min = '2021-01-01';
-        payrollMonth.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-    });
-</script>
+            const today = new Date();
+            dateOfJoining.max = today.toISOString().split('T')[0];
+            dateOfJoining.min = '1980-01-01';
+            payrollMonth.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+            // Make functions available globally
+            window.addEarningsRow = addEarningsRow;
+            window.addDeductionsRow = addDeductionsRow;
+            window.removeRow = removeRow;
+            window.validateNumberInput = validateNumberInput;
+        });
+    </script>
 </body>
 </html>

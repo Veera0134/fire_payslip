@@ -26,33 +26,40 @@ const pool = new Pool({
 async function initializeDatabase() {
     try {
         await pool.query(`
-            CREATE TABLE IF NOT EXISTS payslips (
-                id SERIAL PRIMARY KEY,
-                employee_name VARCHAR(30) NOT NULL,
-                employee_id VARCHAR(7) NOT NULL,
-                email_id VARCHAR(255) NOT NULL,
-                working_days INTEGER NOT NULL CHECK (working_days >= 1 AND working_days <= 31),
-                date_of_joining DATE NOT NULL,
-                payroll_month DATE NOT NULL,
-                bank_name VARCHAR(255) NOT NULL,
-                account_number VARCHAR(18) NOT NULL,
-                ifsc_code VARCHAR(11) NOT NULL,
-                uan_number VARCHAR(12) NOT NULL,
-                pan_number VARCHAR(10) NOT NULL,
-                pf_number VARCHAR(22) NOT NULL,
-                esic_number VARCHAR(17) NOT NULL,
-                basic_salary DECIMAL(10,2) NOT NULL CHECK (basic_salary > 0),
-                hra DECIMAL(10,2) NOT NULL CHECK (hra >= 0),
-                special_allowance DECIMAL(10,2) NOT NULL CHECK (special_allowance >= 0),
-                bonus DECIMAL(10,2) NOT NULL CHECK (bonus >= 0),
-                income_tax_deduction DECIMAL(10,2) NOT NULL CHECK (income_tax_deduction >= 0),
-                pf DECIMAL(10,2) NOT NULL CHECK (pf >= 0),
-                health_insurance DECIMAL(10,2) NOT NULL CHECK (health_insurance >= 0),
-                total_earnings DECIMAL(10,2) NOT NULL,
-                total_deductions DECIMAL(10,2) NOT NULL,
-                net_pay DECIMAL(10,2) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
+           CREATE TABLE IF NOT EXISTS payslips (
+    id SERIAL PRIMARY KEY,
+    employee_name VARCHAR(30) NOT NULL,
+    employee_id VARCHAR(7) NOT NULL,
+    email_id VARCHAR(255) NOT NULL,
+    working_days INTEGER NOT NULL CHECK (working_days >= 1 AND working_days <= 31),
+    date_of_joining DATE NOT NULL,
+    payroll_month DATE NOT NULL,
+    bank_name VARCHAR(255) NOT NULL,
+    account_number VARCHAR(18) NOT NULL,
+    ifsc_code VARCHAR(11) NOT NULL,
+    uan_number VARCHAR(12) NOT NULL,
+    pan_number VARCHAR(10) NOT NULL,
+    pf_number VARCHAR(22) NOT NULL,
+    esic_number VARCHAR(17) NOT NULL,
+    total_earnings DECIMAL(10,2) NOT NULL CHECK (total_earnings >= 0),
+    total_deductions DECIMAL(10,2) NOT NULL CHECK (total_deductions >= 0),
+    net_pay DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS earnings (
+    id SERIAL PRIMARY KEY,
+    payslip_id INTEGER REFERENCES payslips(id) ON DELETE CASCADE,
+    description VARCHAR(255) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL CHECK (amount >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS deductions (
+    id SERIAL PRIMARY KEY,
+    payslip_id INTEGER REFERENCES payslips(id) ON DELETE CASCADE,
+    description VARCHAR(255) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL CHECK (amount >= 0)
+);
         `);
         console.log('Database schema initialized successfully');
     } catch (err) {
@@ -74,8 +81,8 @@ app.post('/api/payslips', async (req, res) => {
         payrollMonth,
         bankDetails: { bankName, accountNumber, ifscCode } = {},
         governmentIds: { uanNumber, panNumber, pfNumber, esicNumber } = {},
-        earnings: { basicSalary, hra, specialAllowance, bonus } = {},
-        deductions: { incomeTaxDeduction, pf, healthInsurance } = {},
+        earnings = [],
+        deductions = [],
         totals: { totalEarnings, totalDeductions, netPay } = {},
     } = req.body;
 
@@ -95,13 +102,8 @@ app.post('/api/payslips', async (req, res) => {
         if (!panNumber) missingFields.push('governmentIds.panNumber');
         if (!pfNumber) missingFields.push('governmentIds.pfNumber');
         if (!esicNumber) missingFields.push('governmentIds.esicNumber');
-        if (basicSalary === undefined) missingFields.push('earnings.basicSalary');
-        if (hra === undefined) missingFields.push('earnings.hra');
-        if (specialAllowance === undefined) missingFields.push('earnings.specialAllowance');
-        if (bonus === undefined) missingFields.push('earnings.bonus');
-        if (incomeTaxDeduction === undefined) missingFields.push('deductions.incomeTaxDeduction');
-        if (pf === undefined) missingFields.push('deductions.pf');
-        if (healthInsurance === undefined) missingFields.push('deductions.healthInsurance');
+        if (!Array.isArray(earnings) || earnings.length === 0) missingFields.push('earnings');
+        if (!Array.isArray(deductions) || deductions.length === 0) missingFields.push('deductions');
         if (totalEarnings === undefined) missingFields.push('totals.totalEarnings');
         if (totalDeductions === undefined) missingFields.push('totals.totalDeductions');
         if (netPay === undefined) missingFields.push('totals.netPay');
@@ -114,8 +116,8 @@ app.post('/api/payslips', async (req, res) => {
         if (!/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(employeeName) || employeeName.length < 2) {
             return res.status(400).json({ error: 'Invalid employee name' });
         }
-        if (employeeId.length === 0) {
-            return res.status(400).json({ error: 'Employee ID is required' });
+        if (!/^[A-Z0-9]{1,7}$/.test(employeeId)) {
+            return res.status(400).json({ error: 'Invalid employee ID' });
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailId)) {
             return res.status(400).json({ error: 'Invalid email address' });
@@ -124,7 +126,7 @@ app.post('/api/payslips', async (req, res) => {
             return res.status(400).json({ error: 'Working days must be between 1 and 31' });
         }
         const dateOfJoiningDate = new Date(dateOfJoining);
-        const minJoiningDate = new Date('2021-01-01');
+        const minJoiningDate = new Date('1980-01-01');
         const today = new Date();
         if (isNaN(dateOfJoiningDate) || dateOfJoiningDate < minJoiningDate || dateOfJoiningDate > today) {
             return res.status(400).json({ error: 'Invalid date of joining' });
@@ -155,34 +157,117 @@ app.post('/api/payslips', async (req, res) => {
         if (!/^[A-Z0-9]{10,17}$/.test(esicNumber)) {
             return res.status(400).json({ error: 'Invalid ESIC number' });
         }
-        if (basicSalary <= 0) {
-            return res.status(400).json({ error: 'Basic salary must be positive' });
+
+        // Validate earnings and deductions arrays
+        for (const earning of earnings) {
+            if (!earning.description || typeof earning.amount !== 'number' || earning.amount < 0) {
+                return res.status(400).json({ error: `Invalid earning entry: ${JSON.stringify(earning)}` });
+            }
+            if (earning.description === 'Basic Salary' && earning.amount <= 0) {
+                return res.status(400).json({ error: 'Basic salary must be positive' });
+            }
         }
-        if (hra < 0 || specialAllowance < 0 || bonus < 0 || incomeTaxDeduction < 0 || pf < 0 || healthInsurance < 0) {
-            return res.status(400).json({ error: 'Earnings and deductions must be non-negative' });
+        for (const deduction of deductions) {
+            if (!deduction.description || typeof deduction.amount !== 'number' || deduction.amount < 0) {
+                return res.status(400).json({ error: `Invalid deduction entry: ${JSON.stringify(deduction)}` });
+            }
         }
 
-        // Insert data into PostgreSQL
-        const query = `
-            INSERT INTO payslips (
-                employee_name, employee_id, email_id, working_days, date_of_joining, payroll_month,
-                bank_name, account_number, ifsc_code, uan_number, pan_number, pf_number, esic_number,
-                basic_salary, hra, special_allowance, bonus, income_tax_deduction, pf, health_insurance,
-                total_earnings, total_deductions, net_pay
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
-            RETURNING id;
-        `;
-        const values = [
-            employeeName, employeeId, emailId, workingDays, dateOfJoining, payrollMonth,
-            bankName, accountNumber, ifscCode, uanNumber, panNumber, pfNumber, esicNumber,
-            basicSalary, hra, specialAllowance, bonus, incomeTaxDeduction, pf, healthInsurance,
-            totalEarnings, totalDeductions, netPay
-        ];
+        // Recalculate totals to ensure consistency
+        const calculatedTotalEarnings = earnings.reduce((sum, e) => sum + e.amount, 0);
+        const calculatedTotalDeductions = deductions.reduce((sum, d) => sum + d.amount, 0);
+        const calculatedNetPay = calculatedTotalEarnings - calculatedTotalDeductions;
 
-        const result = await pool.query(query, values);
-        res.status(201).json({ id: result.rows[0].id, message: 'Payslip saved successfully' });
+        if (
+            Math.abs(calculatedTotalEarnings - totalEarnings) > 0.01 ||
+            Math.abs(calculatedTotalDeductions - totalDeductions) > 0.01 ||
+            Math.abs(calculatedNetPay - netPay) > 0.01
+        ) {
+            return res.status(400).json({ error: 'Total earnings, deductions, or net pay mismatch' });
+        }
+
+        // Start a transaction
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+
+            // Insert into payslips table
+            const payslipQuery = `
+                INSERT INTO payslips (
+                    employee_name, employee_id, email_id, working_days, date_of_joining, payroll_month,
+                    bank_name, account_number, ifsc_code, uan_number, pan_number, pf_number, esic_number,
+                    total_earnings, total_deductions, net_pay
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                RETURNING id;
+            `;
+            const payslipValues = [
+                employeeName,
+                employeeId,
+                emailId,
+                workingDays,
+                dateOfJoining,
+                payrollMonth,
+                bankName,
+                accountNumber,
+                ifscCode,
+                uanNumber,
+                panNumber,
+                pfNumber,
+                esicNumber,
+                totalEarnings,
+                totalDeductions,
+                netPay,
+            ];
+            const payslipResult = await client.query(payslipQuery, payslipValues);
+            const payslipId = payslipResult.rows[0].id;
+
+            // Insert earnings
+            for (const earning of earnings) {
+                const earningQuery = `
+                    INSERT INTO earnings (payslip_id, description, amount)
+                    VALUES ($1, $2, $3);
+                `;
+                await client.query(earningQuery, [payslipId, earning.description, earning.amount]);
+            }
+
+            // Insert deductions
+            for (const deduction of deductions) {
+                const deductionQuery = `
+                    INSERT INTO deductions (payslip_id, description, amount)
+                    VALUES ($1, $2, $3);
+                `;
+                await client.query(deductionQuery, [payslipId, deduction.description, deduction.amount]);
+            }
+
+            await client.query('COMMIT');
+            res.status(201).json({ id: payslipId, message: 'Payslip saved successfully' });
+        } catch (err) {
+            await client.query('ROLLBACK');
+            console.error('Error saving payslip:', err);
+            res.status(500).json({ error: 'Internal server error' });
+        } finally {
+            client.release();
+        }
     } catch (err) {
-        console.error('Error saving payslip:', err);
+        console.error('Error processing request:', err);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+app.get('/api/payslips/:id', async (req, res) => {
+    try {
+        const payslipResult = await pool.query('SELECT * FROM payslips WHERE id = $1', [req.params.id]);
+        if (payslipResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Payslip not found' });
+        }
+        const earningsResult = await pool.query('SELECT description, amount FROM earnings WHERE payslip_id = $1', [req.params.id]);
+        const deductionsResult = await pool.query('SELECT description, amount FROM deductions WHERE payslip_id = $1', [req.params.id]);
+        res.json({
+            ...payslipResult.rows[0],
+            earnings: earningsResult.rows,
+            deductions: deductionsResult.rows,
+        });
+    } catch (err) {
+        console.error('Error retrieving payslip:', err);
         res.status(500).json({ error: 'Internal server error' });
     }
 });
